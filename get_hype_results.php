@@ -3,20 +3,22 @@
 #ini_set('display_errors', TRUE);
 #ini_set('display_startup_errors', TRUE);
 $job_id        = $_POST["job_id"];
+$uuid          = $_POST["uuid"];
 $ann_source    = $_POST["ann_source"];
 $run_mode      = $_POST["run_mode"];
 $query_str     = 0 ;
-$hype_tsv_file = "./$job_id/$job_id.$run_mode.$ann_source.tsv";
-$xml_str  = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n".
+$hype_tsv_file = "./$job_id/$job_id.$uuid.$run_mode.$ann_source.tsv";
+$xml_str =  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n".
             "<get_hype_results>\n".
             "  <job_id>$job_id</job_id>\n".
+            "  <uuid>$uuid</uuid>\n".
             "  <ann_source>$ann_source</ann_source>\n".
             "  <run_mode>$run_mode</run_mode>\n";
 $inner_xml_str = "";
 if(file_exists($hype_tsv_file)){
     $hype_tsv_str   = file_get_contents($hype_tsv_file);
     $hype_row_arr   = explode("\n", $hype_tsv_str);
-    $hype_row_count = count($hype_row_arr);
+    $hype_row_count = count($hype_row_arr) - 1 ;
     $xml_str       .= "  <row_count>$hype_row_count</row_count>\n";
     if($hype_row_count >= 2){
         $tmp_row_str = $hype_row_arr[1] ;

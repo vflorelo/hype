@@ -14,8 +14,9 @@
   <meta name="description" content="" />
   <title>.:HyPE:. .:Waller Lab:.</title>
 </head>
-<body onload="resize_divs();clear_inputs();enable_upload_button('');enable_load_button('');toggle_inputs('disable')">
+<body onload="resize_divs();clear_inputs();enable_upload_button('');enable_load_button('');toggle_inputs('disable');get_existing_jobs();get_uuid();">
 <input type="hidden" id="job_id" name="job_id" />
+<input type="hidden" id="uuid"   name="uuid"   />
 <div id="loading_div" name="loading_div" class="d-none position-absolute top-50 start-50 translate-middle">
   <div class="spinner-grow text-primary" role="status"></div>
 </div>
@@ -70,7 +71,8 @@
                 <div class="accordion-body p-4">
                   <div class="row">
                     <div class="col-8">
-                      <input class="form-control form-control-sm" type="text" id="ipr_pre_file_input" name="ipr_pre_file_input" oninput="enable_load_button(this.value)"/>
+                      <select class="form-select" aria-label="Existing jobs" name="ipr_pre_file_input" id="ipr_pre_file_input" onchange="enable_load_button(this.value)">
+                      </select>
                     </div>
                     <div class="col-4">
                       <button type="button" class="btn btn-primary" id="load_button" name="load_button" onclick="get_job()">
@@ -88,7 +90,7 @@
     </div>
     <div id="ann_sources_div" class="list-group list-group-item" name="ann_sources_div" >
       <div class="card">
-        <div class="card-header bg-info text-dark text-bold text-center">Run mode</div>
+        <div class="card-header bg-info text-dark text-bold text-center">Run mode and filtering</div>
         <div class="card-body">
           <div class="row">
             <div class="col-6">
@@ -99,7 +101,6 @@
                 <option value="PANTHER">PANTHER</option>
                 <option value="CDD">CDD</option>
                 <option value="Gene3D">Gene3D</option>
-                <option value="ProSiteProfiles">ProSiteProfiles</option>
                 <option value="SMART">SMART</option>
                 <option value="SUPERFAMILY">SUPERFAMILY</option>
               </select>
@@ -109,6 +110,48 @@
               <div class="form-check form-switch" id="switch_div" name="switch_div">
                 <input type="checkbox" class="form-check-input" id="run_mode" >
               </div>
+            </div>
+            <div class="col-6">
+              <label class="control-label font-weight-bold" for="e_value">e-value</label>
+              <select name="e_value" id="e_value" class="form-select form-select-sm">
+                <option value=""></option>
+                <option value="1"   >1</option>
+                <option value="1e-3">1e<sup>-3</sup></option>
+                <option value="1e-6">1e<sup>-6</sup></option>
+                <option value="1e-9">1e<sup>-9</sup></option>
+                <option value="1e-12">1e<sup>-12</sup></option>
+                <option value="1e-15">1e<sup>-15</sup></option>
+                <option value="1e-18">1e<sup>-18</sup></option>
+                <option value="1e-21">1e<sup>-21</sup></option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="control-label font-weight-bold" for="crit">Filter by</label>
+              <select name="crit" id="crit" class="form-select form-select-sm">
+                <option value=""></option>
+                <option value="q-value">q-value</option>
+                <option value="p-value">p-value</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="control-label font-weight-bold" for="p_value">p-value cutoff</label>
+              <select name="p_value" id="p_value" class="form-select form-select-sm">
+                <option value=""></option>
+                <option value="0.1">0.1</option>
+                <option value="0.05">0.05</option>
+                <option value="0.01">0.01</option>
+                <option value="0.005">0.005</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="control-label font-weight-bold" for="q_value">q-value cutoff</label>
+              <select name="q_value" id="q_value" class="form-select form-select-sm">
+                <option value=""></option>
+                <option value="0.1">0.1</option>
+                <option value="0.05">0.05</option>
+                <option value="0.01">0.01</option>
+                <option value="0.005">0.005</option>
+              </select>
             </div>
           </div>
         </div>
@@ -126,16 +169,6 @@
               <div id="gene_list_file" class="accordion-collapse collapse" data-bs-parent="#gene_list_accordion">
                 <div class="accordion-body p-4">
                   <input type="file" class="form-control form-control-sm" id="gene_list_file_input" name="gene_list_file_input" onchange="verify_form()" />
-                </div>
-              </div>
-            </div>
-            <div class="accordion-item">
-              <h2 class="accordion-header">
-                <button class="accordion-button p-2 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#gene_list_count" aria-expanded="false" aria-controls="gene_list_count">Total gene count</button>
-              </h2>
-              <div id="gene_list_count" class="accordion-collapse collapse" data-bs-parent="#gene_list_accordion">
-                <div class="accordion-body p-4">
-                  <input class="form-control form-control-sm" type="number" id="gene_list_count_input" onchange="verify_form()" min="1" max="1000000000">
                 </div>
               </div>
             </div>
@@ -172,9 +205,9 @@
               <h2 class="accordion-header">
                 <button class="accordion-button p-2 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#gene_set_list" aria-expanded="false" aria-controls="gene_set_list">Gene set list</button>
               </h2>
-              <div id="gene_set_list" class="accordion-collapse collapse" data-bs-parent="#gene_set_accordion">
+              <div id="gene_set" class="accordion-collapse collapse" data-bs-parent="#gene_set_accordion">
                 <div class="accordion-body p-4">
-                  <textarea class="form-control form-control-sm" id="gene_set_list_input" onchange="verify_form()"></textarea>
+                  <textarea class="form-control form-control-sm" id="gene_set_input" onchange="verify_form()"></textarea>
                 </div>
               </div>
             </div>
@@ -214,14 +247,6 @@
       </h2>
       <div id="over_accordion_item" class="accordion-collapse collapse" data-bs-parent="#results_accordion">
         <div class="accordion-body" id="over_list" name="over_list"></div>
-      </div>
-    </div>
-    <div class="accordion-item">
-      <h2 class="accordion-header">
-        <button class="accordion-button collapsed text-bold" type="button" data-bs-toggle="collapse" data-bs-target="#under_accordion_item" aria-expanded="false" aria-controls="under_accordion_item">Purified domains</button>
-      </h2>
-      <div id="under_accordion_item" class="accordion-collapse collapse" data-bs-parent="#results_accordion">
-        <div class="accordion-body" id="under_list" name="under_list"></div>
       </div>
     </div>
   </div>
