@@ -126,7 +126,7 @@ chmod 775 hype.py
 
 ## Test run
 
-If you have all the dependencies installed, you should be able to run hype with the files provided in the [example](example) file
+If you have all the dependencies installed, you should be able to run hype with the files provided in the [example](example) directory
 
 ```bash
 hype.py \
